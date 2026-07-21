@@ -34,7 +34,7 @@ class CamundaTaskWaCancellationTest extends DmnDecisionTableBaseUnitTest {
         "scenarioUpdateNextHearingDetailsCasesReconfigure", "scenarioUpdateNextHearingInfoCasesReconfigure",
         "scenarioNotSuitableSdoCancelTasks", "scenarioWhenCaseIsStayed", "scenarioWhenManageStay", "scenarioDismissCase",
         "scenarioAllFinalOrdersIssued", "scenarioProviderCaseSettledMarkPaidInFull", "scenarioProviderCaseSettled",
-        "scenarioProviderCaseDiscontinued", "scenarioCancelUnissuedClaim"})
+        "scenarioProviderCaseDiscontinued", "scenarioCancelUnissuedClaim", "scenarioReconsiderationCancelTasks"})
     void given_multiple_event_ids_should_evaluate_dmn(String fromState,
                                                       String eventId,
                                                       String state,
@@ -778,6 +778,21 @@ class CamundaTaskWaCancellationTest extends DmnDecisionTableBaseUnitTest {
         return Stream.of(
             Arguments.of(
                 "PENDING_CASE_ISSUED", "CANCEL_UNISSUED_CLAIM", "UNISSUED_CLAIM_CANCELLED",
+                outcome
+            )
+        );
+    }
+
+    public static Stream<Arguments> scenarioReconsiderationCancelTasks() {
+        List<Map<String, String>> outcome = List.of(
+            Map.of(
+                "action", "Cancel",
+                "processCategories", "caseProgression"
+            )
+        );
+        return Stream.of(
+            Arguments.of(
+                "", "DECISION_ON_RECONSIDERATION_REQUEST", "",
                 outcome
             )
         );
