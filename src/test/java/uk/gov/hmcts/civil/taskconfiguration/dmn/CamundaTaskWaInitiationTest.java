@@ -1310,13 +1310,15 @@ class CamundaTaskWaInitiationTest extends DmnDecisionTableBaseUnitTest {
 
     @ParameterizedTest
     @CsvSource({
-        "CASE_PROGRESSION",
-        "HEARING_READINESS",
-        "PREPARE_FOR_HEARING_CONDUCT_HEARING",
-        "DECISION_OUTCOME",
-        "ALL_FINAL_ORDERS_ISSUED",
+        "TRANSFER_ONLINE_CASE, CASE_PROGRESSION",
+        "TRANSFER_ONLINE_CASE, HEARING_READINESS",
+        "TRANSFER_ONLINE_CASE, PREPARE_FOR_HEARING_CONDUCT_HEARING",
+        "TRANSFER_ONLINE_CASE, DECISION_OUTCOME",
+        "TRANSFER_ONLINE_CASE, ALL_FINAL_ORDERS_ISSUED",
+        "JUDGE_TRANSFER_ONLINE_CASE, AWAITING_RESPONDENT_ACKNOWLEDGEMENT",
+        "JUDGE_TRANSFER_ONLINE_CASE, AWAITING_APPLICANT_INTENTION"
     })
-    void when_transfer_online_event_do_not_create_take_offline_task_if_eaCourt_true(String state) {
+    void createsOnlyTransferReceivedTaskForTransferToEaCourt(String eventId, String state) {
 
         Map<String, Object> data = new HashMap<>();
         data.put("eaCourtLocation", "true");
@@ -1324,7 +1326,7 @@ class CamundaTaskWaInitiationTest extends DmnDecisionTableBaseUnitTest {
         caseData.put("Data", data);
 
         VariableMap inputVariables = new VariableMapImpl();
-        inputVariables.putValue("eventId", "TRANSFER_ONLINE_CASE");
+        inputVariables.putValue("eventId", eventId);
         inputVariables.putValue("additionalData", caseData);
         inputVariables.putValue("postEventState", state);
         DmnDecisionTableResult dmnDecisionTableResult = evaluateDmnTable(inputVariables);
