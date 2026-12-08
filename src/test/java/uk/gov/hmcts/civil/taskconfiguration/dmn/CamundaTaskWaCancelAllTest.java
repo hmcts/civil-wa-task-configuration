@@ -35,7 +35,10 @@ class CamundaTaskWaCancelAllTest {
         "qmResponseTasks",
         "queryResponseTasks",
         "queryManagement_queryID",
-        "messageID"
+        "messageID",
+        // Help with Fees claim issue tasks are kept open when a case goes offline (existing behaviour);
+        // they are only cancelled by CANCEL_UNISSUED_CLAIM
+        "helpWithFeesClaimIssue"
     );
 
     private static DmnDecision cancelDecision;
