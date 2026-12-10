@@ -361,6 +361,12 @@ class CamundaTaskWaCancellationTest extends DmnDecisionTableBaseUnitTest {
                 "TRANSFER_ONLINE_CASE",
                 "",
                 outcome
+            ),
+            Arguments.of(
+                "",
+                "JUDGE_TRANSFER_ONLINE_CASE",
+                "",
+                outcome
             )
         );
     }
