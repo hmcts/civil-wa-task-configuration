@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
-# civil-ccd-definition branch for the test code (and for the definitions while civil-ccd-definition is their
-# source of truth). An empty value, from a civilDefinitionBranch: label with nothing after it, means master.
+# civil-ccd-definition branch for the test code. An empty value, from a civilDefinitionBranch: label with nothing
+# after it, means master.
 branchName=${1:-master}
-# The civil-service ref whose ccd-definition/SOURCE_OF_TRUTH decides where the CCD definitions come from
-# (see below). Branch, tag, full commit SHA, or pr-N for the head of pull request N.
+# The civil-service ref the CCD definitions come from. Branch, tag, full commit SHA, or pr-N for the head of
+# pull request N.
 civilServiceRef=${2:-master}
 
 # Fails if the clone or the checkout fails, so a deleted or misspelt branch can't quietly run the default
@@ -28,14 +28,13 @@ cd ..
 #Clear previous files before we pull latest
 rm -rf e2e playwright-e2e wa plugins package.json yarn.lock codecept.conf.js playwright.config.ts playwright-categories.json tsconfig.json
 
-# The Civil CCD definitions are moving from civil-ccd-definition into civil-service. civil-service's
+# The Civil CCD definitions live in civil-service (since 2026-12-10). civil-service's
 # bin/shared/pull-ccd-definitions.sh copies ccd-definition/civil and ccd-definition/generalapplication from
-# whichever repo is their source of truth at civilServiceRef: civil-ccd-definition at branchName while
-# ccd-definition/SOURCE_OF_TRUTH is absent from civil-service (as before the move), civil-service once it
-# is present. The copy in ./bin/shared, which bin/pull-latest-civil-shared.sh pulls from the civilShared:
-# ref, is used when it is there, so a change to it can be tried out with that label. Otherwise (the AAT
-# stage, which doesn't pull bin/shared, or a civilShared: ref from before the script existed) it is fetched
-# from civil-service master. If anything fails this script fails rather than carry on without definitions.
+# civil-service at civilServiceRef; "-" tells it never to fall back to civil-ccd-definition, which has none.
+# The copy in ./bin/shared, which bin/pull-latest-civil-shared.sh pulls from the civilShared: ref, is used when
+# it is there, so a change to it can be tried out with that label. Otherwise (the AAT stage, which doesn't pull
+# bin/shared, or a civilShared: ref from before the script existed) it is fetched from civil-service master.
+# If anything fails this script fails rather than carry on without definitions.
 # The test code below still comes from civil-ccd-definition at branchName.
 pullScript=$(mktemp)
 pullScriptReady=false
@@ -47,13 +46,19 @@ else
   curl -fsSL --retry 3 "https://raw.githubusercontent.com/hmcts/civil-service/master/bin/shared/pull-ccd-definitions.sh" \
     -o "${pullScript}" && pullScriptReady=true
 fi
-if [ "${pullScriptReady}" != true ] || ! bash "${pullScript}" "${civilServiceRef}" "${branchName}" ./ccd-definition; then
+if [ "${pullScriptReady}" != true ] || ! bash "${pullScript}" "${civilServiceRef}" - ./ccd-definition; then
   echo "ERROR: could not copy the CCD definitions." >&2
   rm -f "${pullScript}"
   rm -rf ./civil-ccd-definition
   exit 1
 fi
 rm -f "${pullScript}"
+# Nothing is copied from a civil-service ref that predates the definitions (an old civilServicePr: PR).
+if [ ! -d ./ccd-definition/civil ] || [ ! -d ./ccd-definition/generalapplication ]; then
+  echo "ERROR: civil-service ${civilServiceRef} gave no CCD definitions. Merge civil-service master into that branch." >&2
+  rm -rf ./civil-ccd-definition
+  exit 1
+fi
 
 cp -r ./civil-ccd-definition/e2e .
 cp -r ./civil-ccd-definition/wa .
