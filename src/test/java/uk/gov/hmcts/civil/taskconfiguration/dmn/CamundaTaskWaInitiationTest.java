@@ -3928,7 +3928,7 @@ class CamundaTaskWaInitiationTest extends DmnDecisionTableBaseUnitTest {
 
         List<Map<String, Object>> workTypeResultList = dmnDecisionTableResult.getResultList();
         assertThat(workTypeResultList.size(), is(1));
-        assertThat(workTypeResultList.get(0).get("name"), is("Take Case Offline - determination to be completed offline"));
+        assertThat(workTypeResultList.get(0).get("name"), is("Application to Vary Judgment"));
         assertThat(workTypeResultList.get(0).get("taskId"), is("takeCaseOfflineVaryJudgmentApplication"));
     }
 
