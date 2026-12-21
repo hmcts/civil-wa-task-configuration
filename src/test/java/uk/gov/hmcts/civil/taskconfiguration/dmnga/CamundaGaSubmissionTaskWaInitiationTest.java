@@ -29,6 +29,26 @@ public class CamundaGaSubmissionTaskWaInitiationTest extends DmnDecisionTableBas
     }
 
     @ParameterizedTest
+    @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void shouldSkipJudicialTasksWhenVaryJudgmentResponseDeadlineExpires(boolean lip, boolean ccmcc) {
+        Map<String, Object> data = Map.of(
+            "generalAppType", Map.of("types", List.of("VARY_PAYMENT_TERMS_OF_JUDGMENT")),
+            "generalAppInformOtherParty", Map.of("isWithNotice", true),
+            "generalAppUrgencyRequirement", Map.of("generalAppUrgency", false),
+            "parentClaimantIsApplicant", false,
+            "isGaApplicantLip", lip,
+            "isGaRespondentOneLip", lip,
+            "isCcmccLocation", ccmcc
+        );
+        VariableMap inputVariables = new VariableMapImpl();
+        inputVariables.putValue("eventId", "CHANGE_STATE_TO_AWAITING_JUDICIAL_DECISION");
+        inputVariables.putValue("postEventState", "APPLICATION_SUBMITTED_AWAITING_JUDICIAL_DECISION");
+        inputVariables.putValue("additionalData", Map.of("Data", data));
+
+        assertThat(evaluateDmnTable(inputVariables).getResultList().isEmpty(), is(true));
+    }
+
+    @ParameterizedTest
     @CsvSource(value = {
         "END_BUSINESS_PROCESS_GASPEC", "TRIGGER_LOCATION_UPDATE","RESPOND_TO_APPLICATION",
         "CHANGE_STATE_TO_AWAITING_JUDICIAL_DECISION"
